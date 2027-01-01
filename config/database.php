@@ -68,6 +68,7 @@ return [
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA') ?: base_path('certs/ca.pem'),
                 Mysql::ATTR_SSL_VERIFY_SERVER_CERT => false,
             ], fn ($v) => $v !== null) : [],
+            'isolation_level' => env('DB_ISOLATION_LEVEL'),
         ],
 
         'mariadb' => [

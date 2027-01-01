@@ -41,6 +41,11 @@ return new class extends Migration
         DB::statement('ALTER TABLE reservations ADD CONSTRAINT chk_reservations_end_slot CHECK (SECOND(end_time) = 0 AND MINUTE(end_time) MOD 30 = 0)');
         DB::statement("ALTER TABLE reservations ADD CONSTRAINT chk_reservations_reservation_status CHECK (reservation_status IN ('pending', 'approved', 'rejected', 'cancelled'))");
 
+        // TiDB tidak mendukung trigger; cek bentrok ditangani di aplikasi
+        if (str_contains(DB::selectOne('SELECT VERSION() AS v')->v, 'TiDB')) {
+            return;
+        }
+
         DB::unprepared(<<<'SQL'
             CREATE TRIGGER trg_reservations_no_conflict_ins
             BEFORE INSERT ON reservations
