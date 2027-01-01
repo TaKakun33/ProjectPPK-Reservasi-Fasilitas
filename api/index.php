@@ -30,8 +30,8 @@ foreach ($env as $k => $v) {
     $_SERVER[$k] = $v;
 }
 
-// Sementara untuk debugging: tampilkan error di halaman
-ini_set('display_errors', '1');
+// Jangan tampilkan detail error ke pengunjung; catat ke log
+ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 ini_set('error_log', 'php://stderr');
 error_reporting(E_ALL);
@@ -41,7 +41,6 @@ try {
 } catch (Throwable $e) {
     http_response_code(500);
     header('Content-Type: text/plain; charset=utf-8');
-    echo get_class($e) . ': ' . $e->getMessage() . "\n"
-        . $e->getFile() . ':' . $e->getLine() . "\n\n"
-        . $e->getTraceAsString();
+    error_log((string) $e); // detail error hanya di Logs Vercel
+    echo 'Terjadi kesalahan pada server.';
 }
