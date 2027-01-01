@@ -29,8 +29,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Sementara untuk debugging
+        // SEMENTARA: tampilkan error pertama jika URL diberi ?cek=ppk32
         $exceptions->report(function (\Throwable $e) {
-            error_log('PENYEBAB: '.get_class($e).': '.mb_substr($e->getMessage(), 0, 500));
+            if (($_GET['cek'] ?? '') === 'ppk32') {
+                header('Content-Type: text/plain; charset=utf-8');
+                echo get_class($e)."\n".mb_substr($e->getMessage(), 0, 600)."\n";
+                echo $e->getFile().':'.$e->getLine();
+                exit;
+            }
         });
     })->create();
